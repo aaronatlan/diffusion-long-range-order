@@ -1,0 +1,12 @@
+# W2a (28/11) : PEN (Penrose), CNN à champ dur R = 18, 34, 66, 130 puis U-Net, FM et DDPM.
+family	size	objective	pred	model	n_s	steps	seed
+PEN	128	fm	v	hardrf	4	30000	0
+PEN	128	ddpm	eps	hardrf	4	30000	0
+PEN	128	fm	v	hardrf	8	30000	0
+PEN	128	ddpm	eps	hardrf	8	30000	0
+PEN	128	fm	v	hardrf	16	30000	0
+PEN	128	ddpm	eps	hardrf	16	30000	0
+PEN	128	fm	v	hardrf	32	30000	0
+PEN	128	ddpm	eps	hardrf	32	30000	0
+PEN	128	fm	v	unet	0	30000	0
+PEN	128	ddpm	eps	unet	0	30000	0

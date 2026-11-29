@@ -1,0 +1,19 @@
+# données et checkpoints (régénérés par scripts/)
+data/raw/*
+data/processed/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+runs/
+logs/
+*.pt
+*.npz
+!results/**/*.npz
+slurm-*.out
+# python
+.venv/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+.DS_Store
+dist/

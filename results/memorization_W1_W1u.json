@@ -1,0 +1,128 @@
+{
+  "TR_hrf18_fm-v_128_s0": {
+    "samples_median": 0.3090125024318695,
+    "samples_min": 0.29896655678749084,
+    "heldout_median": 0.05240024998784065,
+    "heldout_min": 0.009923047386109829,
+    "ratio_median": 5.897157192230225
+  },
+  "TR_hrf18_ddpm-eps_128_s0": {
+    "samples_median": 0.3139066994190216,
+    "samples_min": 0.2982901334762573,
+    "heldout_median": 0.05240024998784065,
+    "heldout_min": 0.009923047386109829,
+    "ratio_median": 5.9905571937561035
+  },
+  "TR_hrf34_fm-v_128_s0": {
+    "samples_median": 0.28956374526023865,
+    "samples_min": 0.2635170817375183,
+    "heldout_median": 0.05240024998784065,
+    "heldout_min": 0.009923047386109829,
+    "ratio_median": 5.525999546051025
+  },
+  "TR_hrf34_ddpm-eps_128_s0": {
+    "samples_median": 0.2987827658653259,
+    "samples_min": 0.2770809233188629,
+    "heldout_median": 0.05240024998784065,
+    "heldout_min": 0.009923047386109829,
+    "ratio_median": 5.701933860778809
+  },
+  "TR_hrf66_fm-v_128_s0": {
+    "samples_median": 0.27141714096069336,
+    "samples_min": 0.21936899423599243,
+    "heldout_median": 0.05240024998784065,
+    "heldout_min": 0.009923047386109829,
+    "ratio_median": 5.179691791534424
+  },
+  "TR_hrf66_ddpm-eps_128_s0": {
+    "samples_median": 0.2811453938484192,
+    "samples_min": 0.20025259256362915,
+    "heldout_median": 0.05240024998784065,
+    "heldout_min": 0.009923047386109829,
+    "ratio_median": 5.365344524383545
+  },
+  "TR_hrf130_fm-v_128_s0": {
+    "samples_median": 0.21096917986869812,
+    "samples_min": 0.06273582577705383,
+    "heldout_median": 0.05240024998784065,
+    "heldout_min": 0.009923047386109829,
+    "ratio_median": 4.0261101722717285
+  },
+  "TR_hrf130_ddpm-eps_128_s0": {
+    "samples_median": 0.22919246554374695,
+    "samples_min": 0.05683608725667,
+    "heldout_median": 0.05240024998784065,
+    "heldout_min": 0.009923047386109829,
+    "ratio_median": 4.3738813400268555
+  },
+  "TR_hrf10_fm-v_128_s0": {
+    "samples_median": 0.32483339309692383,
+    "samples_min": 0.3146088719367981,
+    "heldout_median": 0.05240024998784065,
+    "heldout_min": 0.009923047386109829,
+    "ratio_median": 6.199080944061279
+  },
+  "TR_hrf10_ddpm-eps_128_s0": {
+    "samples_median": 0.32467207312583923,
+    "samples_min": 0.3192225694656372,
+    "heldout_median": 0.05240024998784065,
+    "heldout_min": 0.009923047386109829,
+    "ratio_median": 6.19600248336792
+  },
+  "TF_hrf10_fm-v_128_s0": {
+    "samples_median": 0.3278912305831909,
+    "samples_min": 0.316048264503479,
+    "heldout_median": 0.004340686835348606,
+    "heldout_min": 0.0,
+    "ratio_median": 75.53901672363281
+  },
+  "TF_hrf10_ddpm-eps_128_s0": {
+    "samples_median": 0.3261950612068176,
+    "samples_min": 0.30776259303092957,
+    "heldout_median": 0.004340686835348606,
+    "heldout_min": 0.0,
+    "ratio_median": 75.14826202392578
+  },
+  "TF_hrf18_fm-v_128_s0": {
+    "samples_median": 0.304152250289917,
+    "samples_min": 0.25355106592178345,
+    "heldout_median": 0.004340686835348606,
+    "heldout_min": 0.0,
+    "ratio_median": 70.07007598876953
+  },
+  "TF_hrf18_ddpm-eps_128_s0": {
+    "samples_median": 0.3010491728782654,
+    "samples_min": 0.2556527256965637,
+    "heldout_median": 0.004340686835348606,
+    "heldout_min": 0.0,
+    "ratio_median": 69.35519409179688
+  },
+  "TR_unet_fm-v_128_s0": {
+    "samples_median": 0.0586768314242363,
+    "samples_min": 0.0173273216933012,
+    "heldout_median": 0.05240024998784065,
+    "heldout_min": 0.009923047386109829,
+    "ratio_median": 1.119781494140625
+  },
+  "TR_unet_ddpm-eps_128_s0": {
+    "samples_median": 0.05102863535284996,
+    "samples_min": 0.01170793641358614,
+    "heldout_median": 0.05240024998784065,
+    "heldout_min": 0.009923047386109829,
+    "ratio_median": 0.9738242626190186
+  },
+  "TF_unet_fm-v_128_s0": {
+    "samples_median": 0.005887105595320463,
+    "samples_min": 0.002458133501932025,
+    "heldout_median": 0.004340686835348606,
+    "heldout_min": 0.0,
+    "ratio_median": 1.3562612533569336
+  },
+  "TF_unet_ddpm-eps_128_s0": {
+    "samples_median": 0.00437668152153492,
+    "samples_min": 0.0024106954224407673,
+    "heldout_median": 0.004340686835348606,
+    "heldout_min": 0.0,
+    "ratio_median": 1.0082924365997314
+  }
+}

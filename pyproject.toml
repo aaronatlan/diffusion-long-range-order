@@ -1,0 +1,21 @@
+[project]
+name = "lro"
+version = "0.1.0"
+description = "Where does the locality of diffusion denoisers come from? A long-range order test."
+requires-python = ">=3.10"
+dependencies = ["numpy", "scipy", "matplotlib"]
+
+[project.optional-dependencies]
+train = ["torch"]
+dev = ["pytest"]
+notebook = ["nbformat", "nbconvert", "ipykernel", "ipywidgets", "gdown"]
+
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

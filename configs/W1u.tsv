@@ -1,0 +1,6 @@
+# W1u (28/11) : U-Net global de référence, 128 px, 30k pas, TR puis TF, FM et DDPM.
+family	size	objective	pred	model	n_s	steps	seed
+TR	128	fm	v	unet	0	30000	0
+TR	128	ddpm	eps	unet	0	30000	0
+TF	128	fm	v	unet	0	30000	0
+TF	128	ddpm	eps	unet	0	30000	0

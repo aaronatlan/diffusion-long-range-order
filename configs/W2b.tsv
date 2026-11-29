@@ -1,0 +1,9 @@
+# W2b (29/11) : U-Net sur RSA (R_eff dépend-il des données ?), contrôle positif sur MTF (mosaïque de TF, D = 32 px : CNN R = 130 et U-Net), PEN à orientation aléatoire (PENR, R = 18, 34, 66 et U-Net). Flow matching.
+family	size	objective	pred	model	n_s	steps	seed
+RSA	128	fm	v	unet	0	30000	0
+MTF	128	fm	v	hardrf	32	30000	0
+MTF	128	fm	v	unet	0	30000	0
+PENR	128	fm	v	hardrf	4	30000	0
+PENR	128	fm	v	hardrf	8	30000	0
+PENR	128	fm	v	hardrf	16	30000	0
+PENR	128	fm	v	unet	0	30000	0

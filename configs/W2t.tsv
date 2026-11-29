@@ -1,0 +1,6 @@
+# W2t (28/11) : TF aux R = 34 et 66, mesurables grâce à xi_0.8 (mesure V1).
+family	size	objective	pred	model	n_s	steps	seed
+TF	128	fm	v	hardrf	8	30000	0
+TF	128	ddpm	eps	hardrf	8	30000	0
+TF	128	fm	v	hardrf	16	30000	0
+TF	128	ddpm	eps	hardrf	16	30000	0

@@ -1,0 +1,402 @@
+[
+  {
+    "run": "PEN_hrf18_fm-v_128_s0",
+    "step": "30000",
+    "ema_step": 30000,
+    "sampler": "heun",
+    "sample_steps": 50,
+    "seed": 0,
+    "device": "mps",
+    "seconds_sampling": 122.9,
+    "metric_version": "V1",
+    "n": 256,
+    "count_mean": 505.44921875,
+    "count_mean_data": 513.26171875,
+    "count_ratio": 0.9847787206514708,
+    "clean_fraction": 0.9966150160361683,
+    "clean_fraction_data": 0.9999923893603258,
+    "xi": 86.87916186414564,
+    "xi_censored": "",
+    "xi_ci": [
+      85.09818756729547,
+      89.16438228482154
+    ],
+    "r": [
+      1.0906978964184793,
+      0.7856181884117548,
+      0.6328833954928408,
+      0.4565961307649984,
+      0.3572826981009749
+    ],
+    "window_sizes": [
+      32,
+      48,
+      64,
+      96,
+      128
+    ],
+    "sigma_loc_a": 0.040620171525505844,
+    "sigma_loc_censored": "",
+    "xi_unreliable": false
+  },
+  {
+    "run": "PEN_hrf18_ddpm-eps_128_s0",
+    "step": "30000",
+    "ema_step": 30000,
+    "sampler": "ancestral",
+    "sample_steps": 250,
+    "seed": 0,
+    "device": "mps",
+    "seconds_sampling": 316.9,
+    "metric_version": "V1",
+    "n": 256,
+    "count_mean": 500.09765625,
+    "count_mean_data": 513.26171875,
+    "count_ratio": 0.9743521442977282,
+    "clean_fraction": 0.9992813903534465,
+    "clean_fraction_data": 0.9999923893603258,
+    "xi": 101.24851953308364,
+    "xi_censored": "",
+    "xi_ci": [
+      98.00868261883276,
+      104.10591673987119
+    ],
+    "r": [
+      1.1689469769002687,
+      0.859929932141622,
+      0.6980458458688912,
+      0.5216263778394404,
+      0.404746164441418
+    ],
+    "window_sizes": [
+      32,
+      48,
+      64,
+      96,
+      128
+    ],
+    "sigma_loc_a": 0.033913546266921404,
+    "sigma_loc_censored": "",
+    "xi_unreliable": false
+  },
+  {
+    "run": "PEN_hrf34_fm-v_128_s0",
+    "step": "30000",
+    "ema_step": 30000,
+    "sampler": "heun",
+    "sample_steps": 50,
+    "seed": 0,
+    "device": "mps",
+    "seconds_sampling": 128.8,
+    "metric_version": "V1",
+    "n": 256,
+    "count_mean": 509.32421875,
+    "count_mean_data": 513.26171875,
+    "count_ratio": 0.9923284752083412,
+    "clean_fraction": 0.9961269144930093,
+    "clean_fraction_data": 0.9999923893603258,
+    "xi": 128.0,
+    "xi_censored": "above",
+    "xi_ci": [
+      128.0,
+      128.0
+    ],
+    "r": [
+      1.1546077538171842,
+      1.0154966521447093,
+      0.938972074222998,
+      0.7972351897402371,
+      0.6771569719860802
+    ],
+    "window_sizes": [
+      32,
+      48,
+      64,
+      96,
+      128
+    ],
+    "sigma_loc_a": 0.021846718135988492,
+    "sigma_loc_censored": "",
+    "xi_unreliable": false
+  },
+  {
+    "run": "PEN_hrf34_ddpm-eps_128_s0",
+    "step": "30000",
+    "ema_step": 30000,
+    "sampler": "ancestral",
+    "sample_steps": 250,
+    "seed": 0,
+    "device": "mps",
+    "seconds_sampling": 325.7,
+    "metric_version": "V1",
+    "n": 256,
+    "count_mean": 509.078125,
+    "count_mean_data": 513.26171875,
+    "count_ratio": 0.9918490049088626,
+    "clean_fraction": 0.9993094134618336,
+    "clean_fraction_data": 0.9999923893603258,
+    "xi": 128.0,
+    "xi_censored": "above",
+    "xi_ci": [
+      128.0,
+      128.0
+    ],
+    "r": [
+      1.1742852754743605,
+      1.0146206953448182,
+      0.9359771709103952,
+      0.8001792802266378,
+      0.6769011631524549
+    ],
+    "window_sizes": [
+      32,
+      48,
+      64,
+      96,
+      128
+    ],
+    "sigma_loc_a": 0.01964125066942562,
+    "sigma_loc_censored": "",
+    "xi_unreliable": false
+  },
+  {
+    "run": "PEN_hrf66_fm-v_128_s0",
+    "step": "30000",
+    "ema_step": 30000,
+    "sampler": "heun",
+    "sample_steps": 50,
+    "seed": 0,
+    "device": "mps",
+    "seconds_sampling": 129.4,
+    "metric_version": "V1",
+    "n": 256,
+    "count_mean": 513.77734375,
+    "count_mean_data": 513.26171875,
+    "count_ratio": 1.001004604437003,
+    "clean_fraction": 0.9993157298501448,
+    "clean_fraction_data": 0.9999923893603258,
+    "xi": 128.0,
+    "xi_censored": "above",
+    "xi_ci": [
+      128.0,
+      128.0
+    ],
+    "r": [
+      1.0865776380982695,
+      1.036649076489694,
+      1.0177891859736117,
+      0.978029745573093,
+      0.9295197608969644
+    ],
+    "window_sizes": [
+      32,
+      48,
+      64,
+      96,
+      128
+    ],
+    "sigma_loc_a": 0.009524106223939278,
+    "sigma_loc_censored": "",
+    "xi_unreliable": false
+  },
+  {
+    "run": "PEN_hrf66_ddpm-eps_128_s0",
+    "step": "30000",
+    "ema_step": 30000,
+    "sampler": "ancestral",
+    "sample_steps": 250,
+    "seed": 0,
+    "device": "mps",
+    "seconds_sampling": 334.8,
+    "metric_version": "V1",
+    "n": 256,
+    "count_mean": 512.48046875,
+    "count_mean_data": 513.26171875,
+    "count_ratio": 0.998477872065147,
+    "clean_fraction": 0.9999085330995846,
+    "clean_fraction_data": 0.9999923893603258,
+    "xi": 128.0,
+    "xi_censored": "above",
+    "xi_ci": [
+      128.0,
+      128.0
+    ],
+    "r": [
+      1.1106957854921096,
+      1.040735050832936,
+      1.0138541314350766,
+      0.9657631822899053,
+      0.9007026238173119
+    ],
+    "window_sizes": [
+      32,
+      48,
+      64,
+      96,
+      128
+    ],
+    "sigma_loc_a": 0.00917150068976669,
+    "sigma_loc_censored": "",
+    "xi_unreliable": false
+  },
+  {
+    "run": "PEN_hrf130_fm-v_128_s0",
+    "step": "30000",
+    "ema_step": 30000,
+    "sampler": "heun",
+    "sample_steps": 50,
+    "seed": 0,
+    "device": "mps",
+    "seconds_sampling": 137.0,
+    "metric_version": "V1",
+    "n": 256,
+    "count_mean": 513.546875,
+    "count_mean_data": 513.26171875,
+    "count_ratio": 1.0005555766962213,
+    "clean_fraction": 0.9998782973803512,
+    "clean_fraction_data": 0.9999923893603258,
+    "xi": 128.0,
+    "xi_censored": "above",
+    "xi_ci": [
+      128.0,
+      128.0
+    ],
+    "r": [
+      1.035704576235602,
+      1.0199674072565876,
+      1.0141187226829784,
+      1.0076838764871838,
+      0.9980958962009048
+    ],
+    "window_sizes": [
+      32,
+      48,
+      64,
+      96,
+      128
+    ],
+    "sigma_loc_a": 0.003395152080392671,
+    "sigma_loc_censored": "",
+    "xi_unreliable": false
+  },
+  {
+    "run": "PEN_hrf130_ddpm-eps_128_s0",
+    "step": "30000",
+    "ema_step": 30000,
+    "sampler": "ancestral",
+    "sample_steps": 250,
+    "seed": 0,
+    "device": "mps",
+    "seconds_sampling": 521.3,
+    "metric_version": "V1",
+    "n": 256,
+    "count_mean": 513.8828125,
+    "count_mean_data": 513.26171875,
+    "count_ratio": 1.001210091708208,
+    "clean_fraction": 0.9995515149672378,
+    "clean_fraction_data": 0.9999923893603258,
+    "xi": 128.0,
+    "xi_censored": "above",
+    "xi_ci": [
+      128.0,
+      128.0
+    ],
+    "r": [
+      1.0876497321908833,
+      1.0359939909260278,
+      1.0160766120567384,
+      0.9809473707738614,
+      0.9392521667753435
+    ],
+    "window_sizes": [
+      32,
+      48,
+      64,
+      96,
+      128
+    ],
+    "sigma_loc_a": 0.0072833278852210285,
+    "sigma_loc_censored": "",
+    "xi_unreliable": false
+  },
+  {
+    "run": "PEN_unet_fm-v_128_s0",
+    "step": "30000",
+    "ema_step": 30000,
+    "sampler": "heun",
+    "sample_steps": 50,
+    "seed": 0,
+    "device": "mps",
+    "seconds_sampling": 94.1,
+    "metric_version": "V1",
+    "n": 256,
+    "count_mean": 513.17578125,
+    "count_mean_data": 513.26171875,
+    "count_ratio": 0.9998325659271662,
+    "clean_fraction": 0.9999695523433277,
+    "clean_fraction_data": 0.9999923893603258,
+    "xi": 128.0,
+    "xi_censored": "above",
+    "xi_ci": [
+      128.0,
+      128.0
+    ],
+    "r": [
+      1.0020013929724558,
+      1.0010886184022854,
+      1.0012848897154223,
+      1.0004955351294063,
+      0.9996447044552776
+    ],
+    "window_sizes": [
+      32,
+      48,
+      64,
+      96,
+      128
+    ],
+    "sigma_loc_a": 2.9439217215005867e-05,
+    "sigma_loc_censored": "",
+    "xi_unreliable": false
+  },
+  {
+    "run": "PEN_unet_ddpm-eps_128_s0",
+    "step": "30000",
+    "ema_step": 30000,
+    "sampler": "ancestral",
+    "sample_steps": 250,
+    "seed": 0,
+    "device": "mps",
+    "seconds_sampling": 244.8,
+    "metric_version": "V1",
+    "n": 256,
+    "count_mean": 513.95703125,
+    "count_mean_data": 513.26171875,
+    "count_ratio": 1.001354693862019,
+    "clean_fraction": 0.9999847993129289,
+    "clean_fraction_data": 0.9999923893603258,
+    "xi": 128.0,
+    "xi_censored": "above",
+    "xi_ci": [
+      128.0,
+      128.0
+    ],
+    "r": [
+      1.001198548595651,
+      1.000244401135617,
+      1.0002104123712818,
+      0.9996815597767843,
+      1.0002621811372359
+    ],
+    "window_sizes": [
+      32,
+      48,
+      64,
+      96,
+      128
+    ],
+    "sigma_loc_a": 0.0,
+    "sigma_loc_censored": "below",
+    "xi_unreliable": false
+  }
+]

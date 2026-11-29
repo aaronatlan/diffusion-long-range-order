@@ -1,0 +1,8 @@
+# W2s (28/11) : seeds 1 et 2 sur TR, R = 18, 34, 66, flow matching (robustesse du résultat principal).
+family	size	objective	pred	model	n_s	steps	seed
+TR	128	fm	v	hardrf	4	30000	1
+TR	128	fm	v	hardrf	4	30000	2
+TR	128	fm	v	hardrf	8	30000	1
+TR	128	fm	v	hardrf	8	30000	2
+TR	128	fm	v	hardrf	16	30000	1
+TR	128	fm	v	hardrf	16	30000	2

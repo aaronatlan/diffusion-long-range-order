@@ -1,0 +1,295 @@
+[
+  {
+    "run": "RSA_unet_fm-v_128_s0",
+    "step": "30000",
+    "ema_step": 30000,
+    "sampler": "heun",
+    "sample_steps": 50,
+    "seed": 0,
+    "device": "mps",
+    "seconds_sampling": 94.3,
+    "metric_version": "V1",
+    "n": 256,
+    "count_mean": 498.85546875,
+    "count_mean_data": 498.26171875,
+    "count_ratio": 1.001191642820744,
+    "clean_fraction": 1.0,
+    "clean_fraction_data": 0.9999921602446004,
+    "xi": null,
+    "xi_note": "no calibration for RSA at size 128: run scripts/calibrate_metric.py --size 128"
+  },
+  {
+    "run": "MTF_hrf130_fm-v_128_s0",
+    "step": "30000",
+    "ema_step": 30000,
+    "sampler": "heun",
+    "sample_steps": 50,
+    "seed": 0,
+    "device": "mps",
+    "seconds_sampling": 135.0,
+    "metric_version": "V1",
+    "n": 256,
+    "count_mean": 473.4296875,
+    "count_mean_data": 473.55859375,
+    "count_ratio": 0.9997277923963342,
+    "clean_fraction": 1.0,
+    "clean_fraction_data": 0.9999917512847374,
+    "xi": 128.0,
+    "xi_censored": "above",
+    "xi_ci": [
+      128.0,
+      128.0
+    ],
+    "r": [
+      0.8938310368398191,
+      0.881122892626623,
+      0.819625700878502,
+      0.7601777137665509,
+      0.6486267858560849,
+      0.5621270295165569
+    ],
+    "window_sizes": [
+      24,
+      32,
+      48,
+      64,
+      96,
+      128
+    ],
+    "sigma_loc_a": 0.000966302892051577,
+    "sigma_loc_censored": "",
+    "xi_unreliable": false,
+    "xi08": 52.782207562704414,
+    "xi08_censored": "",
+    "xi08_ci": [
+      51.566311989824484,
+      54.22321685586246
+    ],
+    "r08": [
+      0.8938310368398191,
+      0.881122892626623,
+      0.819625700878502,
+      0.7601777137665509,
+      0.6486267858560849,
+      0.5621270295165569
+    ],
+    "xi08_unreliable": false
+  },
+  {
+    "run": "MTF_unet_fm-v_128_s0",
+    "step": "30000",
+    "ema_step": 30000,
+    "sampler": "heun",
+    "sample_steps": 50,
+    "seed": 0,
+    "device": "mps",
+    "seconds_sampling": 94.0,
+    "metric_version": "V1",
+    "n": 256,
+    "count_mean": 473.56640625,
+    "count_mean_data": 473.55859375,
+    "count_ratio": 1.0000164974305252,
+    "clean_fraction": 1.0,
+    "clean_fraction_data": 0.9999917512847374,
+    "xi": 128.0,
+    "xi_censored": "above",
+    "xi_ci": [
+      128.0,
+      128.0
+    ],
+    "r": [
+      0.897666754381013,
+      0.884198581542828,
+      0.820672306350217,
+      0.7612342270354774,
+      0.6440368835152291,
+      0.5459439164098436
+    ],
+    "window_sizes": [
+      24,
+      32,
+      48,
+      64,
+      96,
+      128
+    ],
+    "sigma_loc_a": 0.00047554903451999507,
+    "sigma_loc_censored": "",
+    "xi_unreliable": false,
+    "xi08": 53.05109940279548,
+    "xi08_censored": "",
+    "xi08_ci": [
+      51.693323685240024,
+      54.66525528446397
+    ],
+    "r08": [
+      0.897666754381013,
+      0.884198581542828,
+      0.820672306350217,
+      0.7612342270354774,
+      0.6440368835152291,
+      0.5459439164098436
+    ],
+    "xi08_unreliable": false
+  },
+  {
+    "run": "PENR_hrf18_fm-v_128_s0",
+    "step": "30000",
+    "ema_step": 30000,
+    "sampler": "heun",
+    "sample_steps": 50,
+    "seed": 0,
+    "device": "mps",
+    "seconds_sampling": 122.9,
+    "metric_version": "V1",
+    "n": 256,
+    "count_mean": 510.484375,
+    "count_mean_data": 512.69921875,
+    "count_ratio": 0.995680032914035,
+    "clean_fraction": 0.9948195647516146,
+    "clean_fraction_data": 1.0,
+    "xi": 34.40378135604651,
+    "xi_censored": "",
+    "xi_ci": [
+      34.046099225402756,
+      34.73159022486145
+    ],
+    "r": [
+      0.5377058212807614,
+      0.3266292955832286,
+      0.2365960198550005,
+      0.15687308748969145,
+      0.11475747998908126
+    ],
+    "window_sizes": [
+      32,
+      48,
+      64,
+      96,
+      128
+    ],
+    "sigma_loc_a": 0.04649692876809473,
+    "sigma_loc_censored": "",
+    "xi_unreliable": false
+  },
+  {
+    "run": "PENR_hrf34_fm-v_128_s0",
+    "step": "30000",
+    "ema_step": 30000,
+    "sampler": "heun",
+    "sample_steps": 50,
+    "seed": 0,
+    "device": "mps",
+    "seconds_sampling": 126.0,
+    "metric_version": "V1",
+    "n": 256,
+    "count_mean": 504.7265625,
+    "count_mean_data": 512.69921875,
+    "count_ratio": 0.9844496422884397,
+    "clean_fraction": 0.9948069034904419,
+    "clean_fraction_data": 1.0,
+    "xi": 45.28248866445801,
+    "xi_censored": "",
+    "xi_ci": [
+      44.90048405061989,
+      45.707544603119736
+    ],
+    "r": [
+      0.7285976898780457,
+      0.4616261246896718,
+      0.3468796507286638,
+      0.23416854208934484,
+      0.17533571649725352
+    ],
+    "window_sizes": [
+      32,
+      48,
+      64,
+      96,
+      128
+    ],
+    "sigma_loc_a": 0.03208060249800863,
+    "sigma_loc_censored": "",
+    "xi_unreliable": false
+  },
+  {
+    "run": "PENR_hrf66_fm-v_128_s0",
+    "step": "30000",
+    "ema_step": 30000,
+    "sampler": "heun",
+    "sample_steps": 50,
+    "seed": 0,
+    "device": "mps",
+    "seconds_sampling": 129.5,
+    "metric_version": "V1",
+    "n": 256,
+    "count_mean": 513.08984375,
+    "count_mean_data": 512.69921875,
+    "count_ratio": 1.0007618989569604,
+    "clean_fraction": 0.9949372292559631,
+    "clean_fraction_data": 1.0,
+    "xi": 80.2474052248996,
+    "xi_censored": "",
+    "xi_ci": [
+      77.9685285407802,
+      83.21932076017302
+    ],
+    "r": [
+      0.8939460001346597,
+      0.7073951381999231,
+      0.591303192157961,
+      0.42766424653007373,
+      0.32097917784197794
+    ],
+    "window_sizes": [
+      32,
+      48,
+      64,
+      96,
+      128
+    ],
+    "sigma_loc_a": 0.016838242625574117,
+    "sigma_loc_censored": "",
+    "xi_unreliable": false
+  },
+  {
+    "run": "PENR_unet_fm-v_128_s0",
+    "step": "30000",
+    "ema_step": 30000,
+    "sampler": "heun",
+    "sample_steps": 50,
+    "seed": 0,
+    "device": "mps",
+    "seconds_sampling": 93.9,
+    "metric_version": "V1",
+    "n": 256,
+    "count_mean": 513.4375,
+    "count_mean_data": 512.69921875,
+    "count_ratio": 1.001439989028655,
+    "clean_fraction": 0.9998934875228241,
+    "clean_fraction_data": 1.0,
+    "xi": 128.0,
+    "xi_censored": "above",
+    "xi_ci": [
+      128.0,
+      128.0
+    ],
+    "r": [
+      1.0012055141495548,
+      1.0010950719304412,
+      1.0007667196077497,
+      0.9996059192907124,
+      0.9984237746271383
+    ],
+    "window_sizes": [
+      32,
+      48,
+      64,
+      96,
+      128
+    ],
+    "sigma_loc_a": 0.00023949476328531522,
+    "sigma_loc_censored": "",
+    "xi_unreliable": false
+  }
+]

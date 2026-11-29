@@ -1,0 +1,17 @@
+# W1 (28/11) : CNN à champ dur, 128 px, 30k pas. TR en priorité (R = 18, 34, 66, 130, 10), puis TF aux petits R (10, 18).
+# Une ligne = un run ; l'indice de ligne (0 = première ligne de données) est l'indice du job array.
+family	size	objective	pred	model	n_s	steps	seed
+TR	128	fm	v	hardrf	4	30000	0
+TR	128	ddpm	eps	hardrf	4	30000	0
+TR	128	fm	v	hardrf	8	30000	0
+TR	128	ddpm	eps	hardrf	8	30000	0
+TR	128	fm	v	hardrf	16	30000	0
+TR	128	ddpm	eps	hardrf	16	30000	0
+TR	128	fm	v	hardrf	32	30000	0
+TR	128	ddpm	eps	hardrf	32	30000	0
+TR	128	fm	v	hardrf	2	30000	0
+TR	128	ddpm	eps	hardrf	2	30000	0
+TF	128	fm	v	hardrf	2	30000	0
+TF	128	ddpm	eps	hardrf	2	30000	0
+TF	128	fm	v	hardrf	4	30000	0
+TF	128	ddpm	eps	hardrf	4	30000	0
