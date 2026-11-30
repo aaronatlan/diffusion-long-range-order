@@ -37,14 +37,14 @@ Project for MIT 6.7960 Deep Learning (Fall 2026). The write-up is in [`report/wr
 ![coherence length against receptive field](results/figures/xi_vs_R_128.png)
 
 - **Random orientation, hard receptive field: order stays short.**
-  - TR gives $\xi_{1/2}$ = 33–36, 65–69 and 116–121 px at $R$ = 18, 34, 66 over three seeds, roughly $2R$. At $R = 66$ two of the seeds reach the image size.
+  - TR gives $\xi_{1/2}$ = 33–36, 65–69 and 116 to ≥ 128 px at $R$ = 18, 34, 66 over three seeds (two seeds reach the image size at $R = 66$), roughly $2R$.
   - PENR, the same tiling as PEN with a random orientation, gives 34, 45 and 80 px.
-- **Fixed orientation (TF, PEN): order goes much further.** PEN gives 87–101 px at $R = 18$ and stays coherent across the whole image for $R \ge 34$, even though the Wiener sampler fails on PEN.
+- **Fixed orientation (TF, PEN): order goes much further.** PEN gives 87–101 px at $R = 18$ and stays coherent across the whole image for $R \ge 34$, even though the Wiener sampler's PEN samples stay below threshold (a value the noise guard flags as unreliable).
   - A fixed orientation is the same thing as sharp Bragg peaks in the average spectrum, so the two can't be separated here.
-  - What PEN rules out is the idea that coherence can extend beyond $R$ only when a linear denoiser reproduces it.
+  - So PEN suggests that coherence can extend beyond $R$ even when the Wiener sampler doesn't reproduce it, though the flagged Wiener value makes this suggestive rather than proven.
 - **The trajectories suggest a mechanism.** Following the network's guess of the final image during sampling, PEN's misaligned patches get pulled into the single orientation of the data, while PENR keeps its domain walls.
-- **The U-Net's width varies with the data, but its output is far from linear.**
-  - At high noise its 50 % Jacobian width matches the Wiener filter's within 30 % on all six families: about 10 px on RSA and 70–90 px on the lattices.
+- **The U-Net's width varies with the data, but its output differs substantially from Wiener's.**
+  - At $t = 0.1$ its 50 % Jacobian width matches the Wiener filter's within 30 % on all six families: about 10 px on RSA and 70–90 px on the lattices.
   - On Penrose, the Wiener filter has a 123 to 255 times larger error at $t = 0.5$.
 - **Controls.** The MTF control reproduces the data's $\xi_{0.8}$ (53 px). A nearest-neighbour check finds no sign of widespread copying of training images.
 
