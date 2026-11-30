@@ -24,7 +24,7 @@ Project for MIT 6.7960 Deep Learning (Fall 2026). The write-up is in [`report/wr
 | RSA | random sequential adsorption | dense but disordered |
 | MTF | mosaic of TF domains (mean size 32 px) | positive control with a finite, known order |
 
-**Models.** The main instrument is a CNN with an exact receptive field $R = 4n_s + 2$ px. It applies a 2×2 pixel-unshuffle, then 32 residual blocks: $n_s$ of them use a 3×3 convolution and the rest a 1×1. Normalization is a per-pixel LayerNorm, and a test checks locality bit for bit. The global reference is a 6.6M-parameter U-Net with GroupNorm and self-attention. Both are trained with flow matching and DDPM, for 30k steps each, 45 runs in total.
+**Models.** The main instrument is a CNN with an exact receptive field $R = 4n_s + 2$ px. It applies a 2×2 pixel-unshuffle, then 32 residual blocks: $n_s$ of them use a 3×3 convolution and the rest a 1×1. Normalization is a per-pixel LayerNorm, and a test checks locality bit for bit. The global reference is a 6.6M-parameter U-Net with GroupNorm and self-attention. Both are trained with flow matching, and also with DDPM on TR, TF and PEN, for 30k steps each, 45 runs in total.
 
 **Measurements.**
 
@@ -37,7 +37,7 @@ Project for MIT 6.7960 Deep Learning (Fall 2026). The write-up is in [`report/wr
 ![coherence length against receptive field](results/figures/xi_vs_R_128.png)
 
 - **Random orientation, hard receptive field: order stays short.**
-  - TR gives $\xi_{1/2}$ = 35–36, 66–69 and 116–121 px at $R$ = 18, 34, 66, roughly $2R$, consistent across three seeds.
+  - TR gives $\xi_{1/2}$ = 33–36, 65–69 and 116–121 px at $R$ = 18, 34, 66 over three seeds, roughly $2R$. At $R = 66$ two of the seeds reach the image size.
   - PENR, the same tiling as PEN with a random orientation, gives 34, 45 and 80 px.
 - **Fixed orientation (TF, PEN): order goes much further.** PEN gives 87–101 px at $R = 18$ and stays coherent across the whole image for $R \ge 34$, even though the Wiener sampler fails on PEN.
   - A fixed orientation is the same thing as sharp Bragg peaks in the average spectrum, so the two can't be separated here.

@@ -20,7 +20,7 @@ I trained on 128×128 images of Gaussian spots (triangular-lattice spacing $a = 
 - disordered RSA;
 - MTF, a mosaic of TF domains used as a finite-order control.
 
-**Models.** The main model is a CNN with an exact receptive field $R = 4n_s+2$. It starts with a 2×2 pixel-unshuffle followed by $n_s$ 3×3 convolutions (lecture 4), and uses a per-pixel LayerNorm, because GroupNorm would mix all positions (lecture 8). A test checks that pixels outside the window leave the output unchanged bit for bit. The depth is fixed, but the parameter count grows with $R$ (1.55M at $R=18$, 1.95M at $R=66$). As a global reference I use a 6.6M-parameter U-Net. The exact-$R$ CNN tests the architectural constraint, while the orientation pairs (TF/TR, PEN/PENR) and the Wiener baseline probe which data properties let coherence extend beyond $R$. Both are trained with flow matching ($t=0$ noise, $t=1$ data) and DDPM (lecture 16), for 30k steps.
+**Models.** The main model is a CNN with an exact receptive field $R = 4n_s+2$. It starts with a 2×2 pixel-unshuffle followed by 32 residual blocks, where the first $n_s$ use 3×3 convolutions (lecture 4) and the others 1×1, and it uses a per-pixel LayerNorm, because GroupNorm would mix all positions (lecture 8). A test checks that pixels outside the window leave the output unchanged bit for bit. The depth is fixed, but the parameter count grows with $R$ (1.55M at $R=18$, 1.95M at $R=66$). As a global reference I use a 6.6M-parameter U-Net. The exact-$R$ CNN tests the architectural constraint, while the orientation pairs (TF/TR, PEN/PENR) and the Wiener baseline probe which data properties let coherence extend beyond $R$. Both are trained for 30k steps with flow matching ($t=0$ noise, $t=1$ data), and also with DDPM on TR, TF and PEN (lecture 16).
 
 ![the hard-receptive-field CNN](../results/figures/architecture_cnn.png)
 
@@ -35,24 +35,24 @@ I trained on 128×128 images of Gaussian spots (triangular-lattice spacing $a = 
 
 **A hard receptive field keeps order short when the orientation is random.**
 
-- **TR:** $\xi_{1/2}$ is 35–36, 66–69 and 116–121 px at $R = 18, 34, 66$, roughly linear in $R$, and consistent across three seeds. These samples look like mosaics of domains of size $\approx R$.
+- **TR:** $\xi_{1/2}$ is 33–36, 65–69 and 116–121 px at $R = 18, 34, 66$ over three seeds, roughly linear in $R$. At $R = 66$ two of the seeds reach the image size. These samples look like mosaics of domains of size $\approx R$.
 - **PEN (fixed orientation):** $\xi_{1/2} = 87$–101 px at $R = 18$, and above threshold across the whole image for $R \ge 34$, even though Wiener samples stay below threshold.
 - **PENR (same tiling, random orientation):** $\xi_{1/2}$ drops to 34, 45 and 80 px. The first point is near the 32 px floor, so I fit no exponent.
 
-A fixed orientation is the same thing as sharp Bragg peaks in the dataset spectrum, so I can't separate the two. A random orientation may also just be harder for a CNN that isn't rotation-equivariant. What PEN does rule out is the idea that coherence can extend beyond $R$ only when the Wiener sampler reproduces it. In the MTF control, both models reproduce the reference's measured $\xi_{0.8}$ (53 px) within uncertainty.
+A fixed orientation is the same thing as sharp Bragg peaks in the dataset spectrum, so I can't separate the two. A random orientation may also just be harder for a CNN that isn't rotation-equivariant. What PEN does rule out is the idea that coherence can extend beyond $R$ only when the Wiener sampler reproduces it. In the MTF control, the CNN with $R = 130$ and the U-Net both reproduce the reference's measured $\xi_{0.8}$ (53 px) within uncertainty.
 
 ![denoising trajectories](../results/figures/trajectory_128.png)
 
-**The trajectories suggest a mechanism.** I compare each intermediate guess of the final image with the final orientation map (mean $\cos m\Delta\theta$, with $m = 6$ for the lattice and 10 for Penrose, over 16 samples). At $t = 0.34$ the agreement is 0.80 for TR, 0.86 for PEN and 0.45 for PENR. PEN and PENR both start out with mixed local orientations. PEN's patches get pulled into the data's single orientation, while PENR's walls stay. In the example shown, the U-Net's guess goes from two orientations to one between $t = 0.04$ and $0.056$, which its global view makes possible.
+**The trajectories suggest a mechanism.** I compare each intermediate guess of the final image with the final orientation map (mean $\cos m\Delta\theta$, with $m = 6$ for the lattice and 10 for Penrose, over 16 samples). For the $R = 18$ CNN, at $t = 0.34$ the agreement is 0.80 for TR, 0.86 for PEN and 0.45 for PENR. PEN and PENR both start out with mixed local orientations. PEN's patches get pulled into the data's single orientation, while PENR's walls stay. In the example shown, the U-Net's guess goes from two orientations to one between $t = 0.04$ and $0.056$, which its global view makes possible.
 
 ![U-Net vs Wiener](../results/figures/unet_vs_wiener_128.png)
 
 **The U-Net's width varies with the data, but its output is far from linear.**
 
-- **Ordered families:** for TF and TR, neither threshold is crossed up to 128 px; for PEN and PENR, the 1/2 threshold isn't.
+- **Ordered families:** the U-Net's samples stay coherent across the whole image, with $\xi \ge 128$ px at both thresholds for TF and TR, and at 1/2 for PEN and PENR.
 - **RSA:** for $t = 0.1$–0.5 it has a narrow core, $R_\text{eff,50} = 9$–11 px against 7–9 px for Wiener, though $R_\text{eff,90}$ is 89–111 px. Its output is close to Wiener's at high noise (gap 0.045 at $t = 0.3$).
-- **All six families:** at $t = 0.1$ the two 50 % widths agree within 30 %, while at lower noise the U-Net is wider.
-- **PEN and PENR:** Wiener is as wide, but its MSE is about 255 (PEN) and 123 (PENR) times the U-Net's at $t = 0.5$.
+- **All six families:** at $t = 0.1$ the two 50 % widths agree within 30 %. At lower noise the U-Net gets wider than Wiener on RSA, MTF, TR and TF (2.1 times on MTF and 1.9 times on TR at $t = 0.4$), but stays within 35 % of Wiener on PEN and PENR.
+- **PEN and PENR:** Wiener is nearly as wide, but its MSE is about 255 (PEN) and 123 (PENR) times the U-Net's at $t = 0.5$.
 - **Memorization:** a 64-sample nearest-neighbour check finds no sign of widespread copying (ratio of medians 0.97–1.80).
 
 So the results fit parts of both accounts. Under these settings, a hard receptive field limits coherence when there's a global orientation to agree on. A global network's effective width varies with the dataset and roughly matches the Wiener width at $t = 0.1$, but its denoising outputs differ substantially from Wiener's on ordered data.
