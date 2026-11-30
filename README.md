@@ -67,7 +67,7 @@ pytest -q
 
 | step | command |
 |---|---|
-| datasets (all families, 20k + 2k images) | `python scripts/make_data.py --size 128` |
+| datasets (all families, 20k + 2k images) | `python scripts/make_data.py --size 128 --families TF,TR,PEN,PENR,RSA,MTF,FIB` |
 | calibration of the coherence length | `python scripts/calibrate_metric.py --size 128` |
 | training, one line of a wave file | `python scripts/train.py --wave configs/W1.tsv --row 3` (Slurm: `bash scripts/slurm/submit_wave.sh configs/W1.tsv`) |
 | samples and their evaluation | `python scripts/sample.py --wave configs/W1.tsv --row 3` |

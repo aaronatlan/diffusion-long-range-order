@@ -5,7 +5,7 @@ same criterion as P6 of the calibration). It reads the images back from disk, so
 that nothing went wrong when writing.
 
 Usage:
-    python scripts/make_data.py --size 128                         # all families, 20k + 2k
+    python scripts/make_data.py --size 128 --families TF,TR,PEN,PENR,RSA,MTF,FIB   # all families, 20k + 2k
     python scripts/make_data.py --size 64 --families TF --n-train 2000 --n-val 200   # quick
 Writes data/processed/<size>/<FAM>_<split>.npy (+ .json). Seconds per family: see the .json.
 """
