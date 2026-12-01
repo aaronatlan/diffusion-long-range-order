@@ -4,9 +4,9 @@ Bring the results back first: bash scripts/fetch_results.sh ; then for each run
 python scripts/jacobian.py --run runs/<name> (R_eff and gap to Wiener).
 
 Figures (results/figures/, PNG):
-  xi_vs_R_<size>.png     main figure: xi / a against R / a (log-log), per family (columns), for
-                         xi_1/2 (top) and xi_0.8 (bottom, TF and TR); hard-RF CNN for both
-                         methods, U-Net placed at its R_eff,90 (t_FM = 0.5), Wiener sampler, the
+  xi_vs_R_<size>.png     six panels: xi against exact CNN R in pixels (log x),
+                         xi_1/2 for all four families and xi_0.8 for TF and TR; both CNN
+                         methods, U-Net values listed separately, Wiener sampler, the
                          line xi = R (architecture hypothesis), the box and the measurement floor.
                          Censored values carry an arrow (up: xi >= value, down: xi <= value).
   reff_<size>.png        R_eff,90 against the noise level (t_FM), per family: hard-RF CNNs (one
@@ -134,90 +134,11 @@ KEY_TEXT = (
 
 
 def fig_xi(runs, wien, size):
-    g = geometry(size)
-    a, box = g.a_px, size / g.a_px
-    keys = [("xi", "ξ at threshold 1/2"), ("xi08", "ξ at threshold 0.8")]
-    fig, axes = plt.subplots(2, len(FAMILIES), figsize=(4.2 * len(FAMILIES), 7.4), sharex=True,
-                             sharey=True)
-    for col, fam in enumerate(FAMILIES):
-        fr = [r for r in runs if r["cfg"].family == fam]
-        floor = measurement_floor(fam, size) / a
-        for row, (key, title) in enumerate(keys):
-            ax = axes[row, col]
-            xs = np.array([1.0, 30.0])
-            ax.plot(xs, xs, color=INK2, lw=0.8, ls="--")
-            ax.annotate("ξ = R", (1.3, 1.3 * 1.25), color=INK2, fontsize=8)
-            for yline, lab in ((box, "image size"), (floor, f"measurement floor ({floor * a:.0f} px)")):
-                ax.axhline(yline, color=INK2, lw=0.6, ls=":")
-                ax.annotate(lab, (1.05, yline * (1.05 if lab == "image size" else 0.86)), color=INK2, fontsize=7)
-            betas = []
-            for obj, (color, marker, label) in METHOD.items():
-                pts = []
-                for r in sorted((r for r in fr if r["cfg"].objective == obj and r["cfg"].model == "hardrf"),
-                                key=lambda r: (r["cfg"].receptive_field, r["cfg"].seed)):
-                    s0 = r["cfg"].seed == 0       # the fit uses seed 0; other seeds are hollow markers
-                    p = _plot_xi(ax, NUDGE[obj] * r["cfg"].receptive_field / a, r["s"], key, color, marker,
-                                 a, filled=s0)
-                    if p and s0:
-                        pts.append(p)
-                if len(pts) >= 3 and fam != "PENR":     # PENR: lowest point near the floor, no exponent
-                    lx, ly = np.log(np.array(pts)).T
-                    beta, logc = np.polyfit(lx, ly, 1)
-                    xx = np.linspace(lx.min(), lx.max(), 20)
-                    ax.plot(np.exp(xx), np.exp(logc + beta * xx), color=color, lw=1.0, alpha=0.7)
-                    betas.append(f"β ({label}) = {beta:.2f}, {len(pts)} pts")
-                for r in fr:
-                    if r["cfg"].objective == obj and r["cfg"].model == "unet" and r["j"]:
-                        x_u = NUDGE[obj] * r["j"]["R_eff_90"][r["j"]["fm_t"].index(0.5)] / a
-                        _plot_xi(ax, x_u, r["s"], key, color, "*", a)
-                ax.plot([], [], marker=marker, color=color, ls="none", label=f"hard-RF CNN, {label}")
-                ax.plot([], [], marker="*", color=color, ls="none", label=f"U-Net ({label}), at its R_eff,90")
-            if betas:
-                ax.text(0.98, 0.03, "fit ξ = c·R^β\n" + "\n".join(betas), transform=ax.transAxes,
-                        ha="right", va="bottom", fontsize=7, color=INK)
-            ws = wien.get(fam, {}).get("samples", {})
-            if ws.get(key) is not None:
-                yw = ws[key] / a
-                ax.axhline(yw, color=AQUA, lw=1.4, ls="-.")
-                ax.annotate("Wiener" + (" (≥)" if ws[f"{key}_censored"] == "above" else
-                                        " (≤)" if ws[f"{key}_censored"] == "below" else ""),
-                            (8, yw * 1.06), color=INK, fontsize=8)
-            ax.set_xscale("log"); ax.set_yscale("log")
-            ax.set_xlim(1, 30); ax.set_ylim(2, 40)
-            for axis in (ax.xaxis, ax.yaxis):
-                axis.set_major_locator(matplotlib.ticker.FixedLocator(TICKS))
-                axis.set_major_formatter(matplotlib.ticker.FormatStrFormatter("%g"))
-                axis.set_minor_formatter(matplotlib.ticker.NullFormatter())
-            if not (key == "xi08" and fam not in HIGH):
-                ax.set_title(f"{fam}, {title}", fontsize=10, loc="left")
-            if key == "xi08" and fam not in HIGH:     # unused panel: key to the symbols, or a note
-                for line in list(ax.lines) + list(ax.texts):
-                    line.remove()
-                ax.set_axis_off()
-                txt = (KEY_TEXT if fam == "PEN" else
-                       "The 0.8 threshold is not used for\nquasicrystals (position noise moves\nthem to the floor).\n\n"
-                       "PENR: the R = 18 point (34 px) sits\njust above the 32 px floor, where the\n"
-                       "calibration loses proportionality,\nso no exponent is fitted.")
-                ax.text(0.02, 0.98, txt, transform=ax.transAxes, ha="left", va="top", fontsize=7.5, color=INK)
-                ax.set_title("Marker conventions" if fam == "PEN" else "Penrose measurement limits",
-                             fontsize=10, loc="left")
-            if row == 1 and (fam in HIGH):
-                ax.set_xlabel("R / a   (U-Net: R_eff,90 / a)")
-            if row == 0 and fam not in HIGH:
-                ax.set_xlabel("R / a   (U-Net: R_eff,90 / a)")
-                ax.tick_params(labelbottom=True)
-            if col == 0:
-                ax.set_ylabel("ξ / a")
-    handles, labels = axes[0, 0].get_legend_handles_labels()
-    if any(r["cfg"].seed != 0 for r in runs):
-        handles.append(matplotlib.lines.Line2D([], [], marker="o", color=BLUE, mfc=SURFACE, ls="none"))
-        labels.append("hard-RF CNN, other seeds (not in the fit)")
-    fig.legend(handles, labels, loc="lower center", ncol=3, fontsize=8)
-    fig.suptitle(f"Coherence length of the samples against the receptive field ({size} px images)",
-                 x=0.02, ha="left", fontsize=11)
-    fig.tight_layout(rect=(0, 0.07, 1, 1))
-    fig.savefig(OUT / f"xi_vs_R_{size}.png", dpi=150)
-    plt.close(fig)
+    """Six-panel notebook view with the same pixel axes as the short write-up."""
+    from figure_xi_writeup import render_figure
+
+    rows = [(vars(r["cfg"]), r["s"]) for r in runs if r["s"] is not None]
+    render_figure(rows, wien, size, full=True, out=OUT)
 
 
 # ---------------------------------------------------------------------------------------------

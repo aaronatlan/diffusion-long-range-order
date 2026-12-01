@@ -11,52 +11,66 @@ back as notebooks/deliverable.ipynb, and exporting the HTML backup with
 Usage: python scripts/build_notebook.py
 """
 from pathlib import Path
+import hashlib
 
 import nbformat as nbf
 
 OUT = Path(__file__).resolve().parents[1] / "notebooks" / "deliverable.ipynb"
 cells = []
-
+PACKAGE = OUT.parents[1] / "dist" / "lro_results.zip"
+PACKAGE_SHA256 = hashlib.sha256(PACKAGE.read_bytes()).hexdigest()
+PACKAGE_MB = round(PACKAGE.stat().st_size / 1e6)
 
 FIG_DIR = Path(__file__).resolve().parents[1] / "results" / "figures"
 
-
 def md(s):
-    """Markdown cell; images written as attachment:<name>.png are embedded from results/figures/
-    (so the notebook doesn't need them in the results package)."""
+    """Use saved image outputs for diagrams, including in Colab without execution."""
     import base64
     import re
-    cell = nbf.v4.new_markdown_cell(s.strip("\n"))
-    names = re.findall(r"attachment:([\w.-]+\.png)", s)
-    if names:
-        cell["attachments"] = {n: {"image/png": base64.b64encode((FIG_DIR / n).read_bytes()).decode()} for n in names}
-    cells.append(cell)
+    text = s.strip("\n").replace("~127 MB", f"~{PACKAGE_MB} MB")
+    image_pattern = r"!\[([^\]]*)\]\(attachment:([\w.-]+\.png)\)"
+    cursor = 0
+    for match in re.finditer(image_pattern, text):
+        prefix = text[cursor:match.start()].strip()
+        if prefix:
+            cells.append(nbf.v4.new_markdown_cell(prefix))
+        caption, name = match.groups()
+        png = (FIG_DIR / name).read_bytes()
+        cell = nbf.v4.new_code_cell(
+            "from IPython.display import Image, display\n"
+            f"display(Image(filename=str(ROOT / 'results' / 'figures' / {name!r})))",
+            metadata={"colab": {"base_uri": "https://localhost:8080/"}},
+        )
+        cell.outputs = [nbf.v4.new_output("display_data", data={
+            "image/png": base64.b64encode(png).decode(),
+            "text/plain": caption,
+        })]
+        cells.append(cell)
+        cursor = match.end()
+    suffix = text[cursor:].strip()
+    if suffix:
+        cells.append(nbf.v4.new_markdown_cell(suffix))
 
 
 def code(s):
-    cells.append(nbf.v4.new_code_cell(s.strip("\n")))
-
+    cells.append(nbf.v4.new_code_cell(s.strip("\n").replace("__PACKAGE_SHA256__", PACKAGE_SHA256)))
 
 md(r"""
 # Can a local denoiser draw a perfect crystal?
 
 *MIT 6.7960 Deep Learning, Fall 2026. Aaron Atlan.*
 
-This notebook is the interactive half of my project, and the place for the details the short write-up leaves out: every number, the run list, definitions and limitations. (If you are reading the HTML export, it holds the saved outputs; the runnable version is on Colab: https://colab.research.google.com/drive/1ZvGjE2E-g9PLq0QQoWvTcxW3_AVVl66x) It downloads a ~125 MB package with my code, the trained-model outputs and a few model weights, then:
+This notebook is the interactive half of my project, and the place for the details the short write-up leaves out: every number, the run list, definitions and limitations. (If you are reading the HTML export, it holds the saved outputs; the runnable version is on Colab: https://colab.research.google.com/drive/1ZvGjE2E-g9PLq0QQoWvTcxW3_AVVl66x)
 
-1. shows the datasets,
-2. explains how I measure how far order reaches in an image (the coherence length $\xi$) and checks the measurement on patterns where the answer is known,
-3. checks that my CNN really can't see past its receptive field $R$,
-4. re-measures $\xi$ on the saved samples and rebuilds the main figures,
-5. lets you draw new samples from the trained models,
-6. optionally trains a tiny model from scratch.
+It downloads a ~127 MB package with my code, the trained-model outputs and a few model weights. It introduces the datasets and the coherence length $\xi$, then checks the measurement on patterns where the answer is known. It also checks that the CNN cannot see past its receptive field $R$. The remaining cells re-measure $\xi$ on saved samples, rebuild the main figures and let you draw new samples from trained models. An optional section trains a tiny model from scratch.
 
 Everything runs on a CPU runtime. A GPU runtime only makes the sampling cells faster. The full experiment (45 models, about 30k steps each, 128×128 images) ran on MIT's Engaging cluster, so it isn't re-run here.
 
-**The question in one paragraph.** Diffusion models that generalize seem to rely on *local* denoisers, which mostly look at a patch around each pixel. I use two papers as motivating hypotheses:
+**The question in one paragraph.** Diffusion models that generalize seem to rely on *local* denoisers, which mostly look at a patch around each pixel. I use two papers as motivating hypotheses.
 
-- [Kamb & Ganguli (ICML 2025)](https://proceedings.mlr.press/v267/kamb25a.html) relate it to the architecture: a finite receptive field plus translation equivariance, which leads to patch-mosaic-like samples.
-- [Lukoianov et al. (NeurIPS 2025)](https://papers.nips.cc/paper_files/paper/2025/hash/88ad9774ffcb7a272457e9396f793a07-Abstract-Conference.html) relate it to the data: trained networks show locality patterns similar to the optimal linear denoiser, whose width is set by pixel correlations.
+[Kamb & Ganguli (ICML 2025)](https://proceedings.mlr.press/v267/kamb25a.html) relate it to the architecture: a finite receptive field plus translation equivariance, which leads to patch-mosaic-like samples.
+
+[Lukoianov et al. (NeurIPS 2025)](https://papers.nips.cc/paper_files/paper/2025/hash/88ad9774ffcb7a272457e9396f793a07-Abstract-Conference.html) relate it to the data: trained networks show locality patterns similar to the optimal linear denoiser, whose width is set by pixel correlations.
 
 I don't test either paper's full theory. On crystals, where order doesn't decay with distance, the two pictures make different predictions, so I train denoisers with a controlled receptive field on crystal images and measure how far order reaches in what they generate.
 """)
@@ -64,13 +78,19 @@ I don't test either paper's full theory. On crystals, where order doesn't decay 
 code(r"""
 # Setup: find or download the results package, then make its code importable.
 # If you run this from a clone of the repo (or from an unpacked package), nothing is downloaded.
-import os, sys, zipfile, pathlib, time
+import os, sys, zipfile, pathlib, time, hashlib
 
 FILE_ID = "1nIfyAfNPo0ZQ7kMnIYc-1fhrn3STZhqz"   # Google Drive id of lro_results.zip (shared "anyone with the link")
+
+PACKAGE_SHA256 = "__PACKAGE_SHA256__"
 
 def find_root():
     for cand in (pathlib.Path.cwd(), pathlib.Path.cwd().parent, pathlib.Path("/content/lro")):
         if (cand / "src" / "lro").exists() and (cand / "results" / "calibration").exists():
+            if cand.resolve() == pathlib.Path("/content/lro"):
+                stamp = cand / ".package_sha256"
+                if not stamp.exists() or stamp.read_text().strip() != PACKAGE_SHA256:
+                    continue
             return cand
     return None
 
@@ -80,7 +100,11 @@ if ROOT is None:
     ROOT = pathlib.Path("/content/lro"); ROOT.mkdir(parents=True, exist_ok=True)
     zpath = ROOT / "lro_results.zip"
     gdown.download(id=FILE_ID, output=str(zpath), quiet=False)
+    if hashlib.sha256(zpath.read_bytes()).hexdigest() != PACKAGE_SHA256:
+        raise RuntimeError("The Drive results package does not match this notebook. "
+                           "Upload the matching lro_results.zip version and rerun setup.")
     zipfile.ZipFile(zpath).extractall(ROOT)
+    (ROOT / ".package_sha256").write_text(PACKAGE_SHA256)
 os.chdir(ROOT)
 sys.path[:0] = [str(ROOT / "src"), str(ROOT / "scripts")]
 print("working in", ROOT)
@@ -180,19 +204,19 @@ print("a TR sample with xi of about 2R looks like a mosaic of domains of size R.
 md(r"""
 ## 3. The instrument: a CNN that provably can't see past $R$
 
-The denoiser that matters most here is a CNN with an **exact** receptive field $R = 4 n_s + 2$ px:
+The denoiser that matters most here is a CNN with an **exact** receptive field $R = 4 n_s + 2$ px. It starts with a lossless 2×2 pixel-unshuffle, followed by 32 residual blocks.
 
-- a lossless 2×2 pixel-unshuffle, then 32 residual blocks;
-- the first $n_s$ blocks use 3×3 convolutions, the rest 1×1. Stacked 3×3 kernels see 3, 5, 7, ... pixels of the half-resolution grid (lecture 4). After the 2×2 unshuffle, each one adds 4 image pixels, hence $R = 4n_s + 2$. Depth and width are fixed, but the **parameter count grows with $R$**, because the extra 3×3 kernels have more weights than the 1×1 ones (next cell). This confounds receptive field with capacity in the $\xi(R)$ sweep. It does not affect comparisons between families at the same $R$, which use identical networks;
-- normalization is a per-pixel LayerNorm. BatchNorm and GroupNorm average over all positions (lecture 8), which would let every pixel influence every other one and silently break the receptive field;
-- the noise level enters through FiLM (a per-channel scale and shift), which is the same for every pixel.
+The first $n_s$ blocks use 3×3 convolutions, the rest 1×1. Stacked 3×3 kernels see 3, 5, 7, ... pixels of the half-resolution grid (lecture 4). After the 2×2 unshuffle, each one adds 4 image pixels, hence $R = 4n_s + 2$. Depth and width are fixed, but the **parameter count grows with $R$**, because the extra 3×3 kernels have more weights than the 1×1 ones (next cell). This confounds receptive field with capacity in the $\xi(R)$ sweep. It does not affect comparisons between families at the same $R$, which use identical networks.
+
+Normalization is a per-pixel LayerNorm. BatchNorm and GroupNorm average over all positions (lecture 8), which would let every pixel influence every other one and silently break the receptive field. The noise level enters through FiLM (a per-channel scale and shift), which is the same for every pixel.
 
 The two diagrams below are drawn from the code (`src/lro/models/hardrf.py` and `unet.py`; figures by `scripts/figure_architecture.py`).
 
 **The CNN.**
 
-- **Panel (a)** draws tensors as $C \times H \times W$ slabs. The orange square on the noisy input marks the $34 \times 34$ window that the marked output pixel depends on.
-- **Panel (b)** shows one residual block. One shared time embedding goes to all blocks, and each block turns it into its own $\gamma_i(s), \beta_i(s)$, the same at every pixel.
+**Panel (a)** draws tensors as $C \times H \times W$ slabs. The orange square on the noisy input marks the $34 \times 34$ window that the marked output pixel depends on.
+
+**Panel (b)** shows one residual block. One shared time embedding goes to all blocks, and each block turns it into its own $\gamma_i(s), \beta_i(s)$, the same at every pixel.
 
 The images show one denoising step of a held-out TR image at $t = 0.5$, not a generated sample: the network predicts $\hat v$, displayed as $\hat x_0 = x_t + (1 - t)\hat v$.
 
@@ -292,24 +316,31 @@ display(Image(str(F.OUT / f"xi_vs_R_{SIZE}.png")))
 """)
 
 md(r"""
-**How to read this figure.** Each panel plots $\xi$ against $R$, both in units of $a$, on log scales. The figure's key explains the marker conventions.
+**How to read this figure.** Columns split the orientation (fixed on the left, random on the right) and rows split the pattern, so each row compares the two at the same $R$. The top two rows are at threshold 1/2 (TF and TR, then PEN and PENR), and the bottom row repeats TF and TR at threshold 0.8. Both axes are in pixels, and only the horizontal one is logarithmic. The U-Net has no hard receptive field, so it gets its own slot to the right of the $R$ axis.
 
 - **Dashed line:** $\xi = R$.
-- **Dotted lines:** the measurement range, from the family's floor (24 or 32 px) to the image size.
+- **Dotted line:** the image size (128 px). The grey band is below the family's measurement floor (24 or 32 px).
+- **Markers and uncertainty:** circles are flow matching and squares are DDPM. Hollow circles are the two extra TR training seeds. Bars are 95% bootstrap intervals over images; arrows mark censored bounds. A dagger above a group of points, or after a Wiener value, flags it as unreliable.
+- **Thin coloured curves:** power-law fits using uncensored seed-0 values only, with the exponent written in the panel. No exponent is fitted for PENR.
 - **Green dash-dot line: the Wiener sampler**, i.e. the linear denoiser built from the family's average power spectrum, sampled with the same sampler. It is a periodic Fourier-domain baseline: it assumes periodic boundaries, while the CNN uses zero padding on non-periodic crops, so it is not exactly the optimal linear estimator for these finite crops.
 
 What the panels show:
 
-- **TR:** $\xi_{1/2}$ is 35–36, 66–69 and 116–121 px at $R = 18, 34, 66$, roughly linear over this range (exponent 0.9 to 1.1 from 3 uncensored points). By the TR calibration, these samples look like mosaics of domains of size about $R$. Seeds 1 and 2 follow the same trend (65 and 68 px at $R = 34$). At $R = 66$ they are censored at the image size, and at the 0.8 threshold they give 56 and 55 px against 52 px for seed 0.
-- **TF:** with $R = 18$, $\xi_{1/2}$ is censored at the image size, but $\xi_{0.8}$ is 65 px (flagged †) for FM and 86 px for DDPM. From $R = 34$ up, both thresholds are censored at the image size.
-- **PEN:** $\xi_{1/2} = 87$–101 px at $R = 18$, and censored at the image size from $R = 34$, even though the Wiener sampler's PEN samples stay below the usable threshold. So PEN suggests that coherence can extend beyond $R$ even when the Wiener sampler doesn't reproduce it, contrary to my first guess after TF vs TR. The Wiener value is flagged unreliable by the position-noise guard, so this is suggestive rather than proven.
-- **PENR**, the same tiling with random orientations: 34, 45 and 80 px. The $R = 18$ point sits just above the 32 px floor, where the calibration stops being proportional, so I don't fit an exponent. Dropping that point would change it from 0.65 to 0.86, and two points aren't enough to estimate one.
+**TR:** $\xi_{1/2}$ is 35–36, 66–69 and 116–121 px at $R = 18, 34, 66$, roughly linear over this range (exponent 0.9 to 1.1 from 3 uncensored points). By the TR calibration, these samples look like mosaics of domains of size about $R$. Seeds 1 and 2 follow the same trend (65 and 68 px at $R = 34$). At $R = 66$ they are censored at the image size, and at the 0.8 threshold they give 56 and 55 px against 52 px for seed 0.
+
+**TF:** with $R = 18$, $\xi_{1/2}$ is censored at the image size, but $\xi_{0.8}$ is 65 px (flagged †) for FM and 86 px for DDPM. From $R = 34$ up, both thresholds are censored at the image size.
+
+**PEN:** $\xi_{1/2} = 87$–101 px at $R = 18$, and censored at the image size from $R = 34$, even though the Wiener sampler's PEN samples stay below the usable threshold. So PEN suggests that coherence can extend beyond $R$ even when the Wiener sampler doesn't reproduce it, contrary to my first guess after TF vs TR. The Wiener value is flagged unreliable by the position-noise guard, so this is suggestive rather than proven.
+
+**PENR**, the same tiling with random orientations: 34, 45 and 80 px. The $R = 18$ point sits just above the 32 px floor, where the calibration stops being proportional, so I don't fit an exponent. Dropping that point would change it from 0.65 to 0.86, and two points aren't enough to estimate one.
 
 **What this does and doesn't show.**
 
-- **The confound.** At the level of the dataset, a fixed orientation and sharp Bragg peaks in the average spectrum are the same thing, and a random orientation turns them into rings. So these results can't tell orientation apart from the shape of the spectrum.
-- **A competing explanation.** A random orientation might simply be harder to learn for a CNN that isn't rotation-equivariant. The $R = 130$ CNN and the U-Net both reproduce TR, so these architectures can produce every orientation. Whether small CNNs fail to *coordinate* orientations, or just handle them less well, is a hypothesis, not something I separated experimentally.
-- **What is solid.** Under these training and sampling settings, for $R$ = 18 to 66, orientation domains persist in TR and PENR, unlike TF and PEN. A local denoiser isn't cut off from the rest of the image during sampling: successive evaluations overlap, so a one-step receptive field doesn't impose an $R$-sized bound on the coherence of the final sample (TF and PEN go well beyond $R$). The gallery shows the domains:
+**The confound.** At the level of the dataset, a fixed orientation and sharp Bragg peaks in the average spectrum are the same thing, and a random orientation turns them into rings. So these results can't tell orientation apart from the shape of the spectrum.
+
+**A competing explanation.** A random orientation might simply be harder to learn for a CNN that isn't rotation-equivariant. The $R = 130$ CNN and the U-Net both reproduce TR, so these architectures can produce every orientation. Whether small CNNs fail to *coordinate* orientations, or just handle them less well, is a hypothesis, not something I separated experimentally.
+
+**What is solid.** Under these training and sampling settings, for $R$ = 18 to 66, orientation domains persist in TR and PENR, unlike TF and PEN. A local denoiser isn't cut off from the rest of the image during sampling: successive evaluations overlap, so a one-step receptive field doesn't impose an $R$-sized bound on the coherence of the final sample (TF and PEN go well beyond $R$). The gallery shows the domains:
 """)
 
 code(r"""
@@ -320,13 +351,11 @@ display(Image(str(F.OUT / f"gallery_{SIZE}.png")))
 md(r"""
 **Watching a sample form.** Diffusion papers often show a sample going from noise to image. Here that picture is also evidence.
 
-- **Panel (a):** the noisy image $x_t$ along the sampling path of the $R = 18$ CNN, from $t = 0.2$ to the final sample at $t = 1$.
-- **Panel (b):** the network's current *guess* of the final image, $\hat x_0 = x_t + (1 - t)\,\hat v$, at **earlier** times, since that is where things get decided. Each guess is coloured by its estimated local orientation, modulo the pattern's symmetry, smoothed over about 1.6 lattice spacings, so a sharp colour change marks a domain wall. The colour bar has two scales because the colours wrap around every 60° for the lattice (6-fold symmetry) and every 36° for Penrose (10-fold). The processing has costs, so treat the early maps as indicative:
-  - early guesses are faint, so they are contrast-stretched before the spots are detected;
-  - the orientation is normalized, so the colours don't show how confident the estimate is;
-  - two separate regions can share a colour.
+**Panel (a):** the noisy image $x_t$ along the sampling path of the $R = 18$ CNN, from $t = 0.2$ to the final sample at $t = 1$.
 
-Every row starts from the same noise. (About a minute on CPU.)
+**Panel (b):** the network's current *guess* of the final image, $\hat x_0 = x_t + (1 - t)\,\hat v$, at **earlier** times, since that is where things get decided. Each guess is coloured by its estimated local orientation, modulo the pattern's symmetry, smoothed over about 1.6 lattice spacings, so a sharp colour change marks a domain wall. The colour bar has two scales because the colours wrap around every 60° for the lattice (6-fold symmetry) and every 36° for Penrose (10-fold). The processing has costs, so treat the early maps as indicative. Early guesses are faint, so they are contrast-stretched before the spots are detected. The orientation is normalized, so the colours don't show how confident the estimate is. Two separate regions can share a colour.
+
+Every row starts from the same noise (seed 1). The U-Net row uses a finer time grid, shown in orange. (About a minute on CPU.)
 """)
 
 code(r"""
@@ -337,9 +366,11 @@ display(Image(str(T.figure_maps(seed=1, out=F.OUT / "trajectory_128.png"))))
 md(r"""
 One sample is an anecdote, so the curve below compares each guess with the sample's own final orientation map, on 16 samples per model.
 
-- **The score** is the mean of $\cos m(\theta_t - \theta_\text{final})$ over the final points, where $\theta$ is the local orientation and $m = 6$ (lattice) or $10$ (Penrose). $\theta_t$ is read at the nearest point of the guess, and a final point counts 0 if no guess point lies within $a$.
-- **What it is not:** a fraction of the map that has frozen. A score of 0.5 can also come from moderate angle errors everywhere. It is also a temporal agreement, not a spatial one: a stable picture with several domains scores 1.
-- The curve is precomputed, because the sampling takes about 7 minutes on CPU (`scripts/figure_trajectory.py`).
+**The score** is the mean of $\cos m(\theta_t - \theta_\text{final})$ over the final points, where $\theta$ is the local orientation and $m = 6$ (lattice) or $10$ (Penrose). $\theta_t$ is read at the nearest point of the guess, and a final point counts 0 if no guess point lies within $a$.
+
+This score is not a fraction of the map that has frozen. A score of 0.5 can also come from moderate angle errors everywhere. It is also a temporal agreement, not a spatial one: a stable picture with several domains scores 1.
+
+The curve is precomputed, because the sampling takes about 7 minutes on CPU (`scripts/figure_trajectory.py`).
 """)
 
 code(r"""
@@ -347,11 +378,15 @@ display(Image(str(T.figure_freezing(out=F.OUT / "freezing_128.png"))))
 """)
 
 md(r"""
-- **TR, CNN $R = 18$:** the mean agreement is already 0.55 at $t = 0.04$, then rises slowly: 0.80 at $t = 0.34$ and 0.94 at $t = 0.64$. In the maps, the domains grow and merge, but some walls remain at the end.
-- **TR, U-Net (one seed only):** its row in panel (b) is a zoom on $t = 0.04$ to $0.056$ (orange times), integrated with 250 steps instead of 50; the final sample is the same. In this example the guess goes from two orientations sharing the image to a single dominant one in about 0.016 of time.
-  - **What this doesn't establish:** that information had to cross the image at that moment. The switch may have been prepared earlier, and this is a guess $\hat x_0$, not the state $x_t$.
-  - **What it fits:** the U-Net's global view makes direct coordination possible. Averaged over 16 samples with the 50-step sampler, the agreement is 0.98 at $t = 0.10$ and reaches 1.00 (to two decimals) at $t = 0.12$.
-- **PEN vs PENR, CNN $R = 18$:** this is the cleanest comparison, with the same network and the same tiling. Both start out scattered (0.22 and 0.13 at $t = 0.04$). PEN reaches 0.86 at $t = 0.34$ and 0.99 at $t = 0.64$, and its final samples have a single orientation. PENR is only at 0.45 and 0.86 at the same times, and its final samples keep domains. A possible mechanism, consistent with this but not proven: on PEN a rotated patch is unlikely under the data, so the denoiser pulls it back, whereas on PENR every orientation is locally plausible.
+**TR, CNN $R = 18$:** the mean agreement is already 0.55 at $t = 0.04$, then rises slowly: 0.80 at $t = 0.34$ and 0.94 at $t = 0.64$. In the maps, the domains grow and merge, but some walls remain at the end.
+
+**TR, U-Net (one seed only):** its row in panel (b) is a zoom on $t = 0.04$ to $0.056$ (orange times), integrated with 250 steps instead of 50. The final sample is the same. In this example the guess goes from two orientations sharing the image to a single dominant one in about 0.016 of time.
+
+This does not establish that information had to cross the image at that moment. The switch may have been prepared earlier, and this is a guess $\hat x_0$, not the state $x_t$.
+
+The U-Net's global view makes direct coordination possible. Averaged over 16 samples with the 50-step sampler, the agreement is 0.98 at $t = 0.10$ and reaches 1.00 (to two decimals) at $t = 0.12$.
+
+**PEN vs PENR, CNN $R = 18$:** this is the cleanest comparison, with the same network and the same tiling. Both start out scattered (0.22 and 0.13 at $t = 0.04$). PEN reaches 0.86 at $t = 0.34$ and 0.99 at $t = 0.64$, and its final samples have a single orientation. PENR is only at 0.45 and 0.86 at the same times, and its final samples keep domains. A possible mechanism, consistent with this but not proven: on PEN a rotated patch is unlikely under the data, so the denoiser pulls it back, whereas on PENR every orientation is locally plausible.
 """)
 
 md(r"""
@@ -435,9 +470,11 @@ display(Markdown("\n".join(lines) + "\n\nWidths in px (side of the centred squar
 md(r"""
 $t$ is the flow-matching time: $t = 0.1$ is almost pure noise, $t = 0.9$ is almost clean. The "gap" is $\mathbb E[(\hat x_\text{net} - \hat x_W)^2] / \mathbb E[(\hat x_W - x)^2]$, i.e. how far the network is from Wiener, relative to Wiener's own error.
 
-- **Same architecture, different reach.** At $t = 0.1$, the U-Net's 50 % width and the Wiener filter's agree within 30 % in all six families. The widths range from about 10 px on RSA to 70–90 px on the triangular-lattice families (TR/TF: 87/91 px for the U-Net, 69/71 px for Wiener). At later times the U-Net is substantially wider for some families: at $t = 0.4$, it is 2.1 times wider on MTF and 1.9 times on TR. On RSA, the U-Net's output is close to Wiener's at high noise (relative gap 0.001 at $t = 0.1$, 0.045 at $t = 0.3$). For $t = 0.1$–0.5, its 50 % core is narrow (9–11 px), but its 90 % width is still 89–111 px, so the sensitivity has a broad tail. At $t = 0.9$, the 50 %/90 % widths are 55/117 px for the U-Net and 3/63 px for Wiener. This matches Lukoianov et al.'s point about similar *widths*. It doesn't say the outputs agree in general.
-- **Width isn't the whole story.** On PEN and PENR, the Wiener filter is nearly as wide as the U-Net, but its samples stay below the usable coherence threshold, while the U-Net's samples don't cross the 1/2 threshold up to the image size (0.8 isn't used for Penrose). Its gap to Wiener is close to 1, and its MSE is 0.004 (PEN) and 0.008 (PENR) of Wiener's at $t = 0.5$. The effective width varies by dataset and roughly matches the Wiener width at $t = 0.1$, but the denoising outputs differ a lot on ordered data.
-- **Memorization.** I compare the median distance from 64 samples to their nearest training image with the same median for 64 held-out images, in raw pixels. The ratios are 0.97 to 1.80 for the U-Nets. This finds no sign of widespread exact copying. It can't exclude occasional copies, shifted copies or memorized patches, and it is hard to read on TF, whose training set densely covers a family with only two parameters (a translation).
+**Same architecture, different reach.** At $t = 0.1$, the U-Net's 50 % width and the Wiener filter's agree within 30 % in all six families. The widths range from about 10 px on RSA to 70–90 px on the triangular-lattice families (TR/TF: 87/91 px for the U-Net, 69/71 px for Wiener). At later times the U-Net is substantially wider for some families: at $t = 0.4$, it is 2.1 times wider on MTF and 1.9 times on TR. On RSA, the U-Net's output is close to Wiener's at high noise (relative gap 0.001 at $t = 0.1$, 0.045 at $t = 0.3$). For $t = 0.1$–0.5, its 50 % core is narrow (9–11 px), but its 90 % width is still 89–111 px, so the sensitivity has a broad tail. At $t = 0.9$, the 50 %/90 % widths are 55/117 px for the U-Net and 3/63 px for Wiener. This matches Lukoianov et al.'s point about similar *widths*. It doesn't say the outputs agree in general.
+
+**Width isn't the whole story.** On PEN and PENR, the Wiener filter is nearly as wide as the U-Net, but its samples stay below the usable coherence threshold, while the U-Net's samples don't cross the 1/2 threshold up to the image size (0.8 isn't used for Penrose). Its gap to Wiener is close to 1, and its MSE is 0.004 (PEN) and 0.008 (PENR) of Wiener's at $t = 0.5$. The effective width varies by dataset and roughly matches the Wiener width at $t = 0.1$, but the denoising outputs differ a lot on ordered data.
+
+**Memorization.** I compare the median distance from 64 samples to their nearest training image with the same median for 64 held-out images, in raw pixels. The ratios are 0.97 to 1.80 for the U-Nets. This finds no sign of widespread exact copying. It can't exclude occasional copies, shifted copies or memorized patches, and it is hard to read on TF, whose training set densely covers a family with only two parameters (a translation).
 """)
 
 code(r"""
@@ -483,32 +520,19 @@ if RUN_MINI_TRAINING:
 md(r"""
 ## 8. What I take away, and the limits
 
-**Takeaways.** The observations fit parts of both accounts.
+**Takeaways.** The observations fit parts of both accounts. Under these training and sampling settings, a hard receptive field limits coherence when the dataset's orientation is random (TR, PENR), and not when it is fixed (TF, PEN). PEN suggests that coherence can extend beyond $R$ even when the Wiener sampler doesn't reproduce it, though the Wiener value is flagged unreliable. A fixed orientation can't be told apart from sharp peaks in the average spectrum.
 
-- **Hard receptive field.** Under these training and sampling settings, a hard receptive field limits coherence when the dataset's orientation is random (TR, PENR), and not when it is fixed (TF, PEN). PEN suggests that coherence can extend beyond $R$ even when the Wiener sampler doesn't reproduce it, though the Wiener value is flagged unreliable. A fixed orientation can't be told apart from sharp peaks in the average spectrum.
-- **Global network.** The U-Net's effective width varies with the dataset and roughly matches the Wiener filter's at $t = 0.1$. Its outputs differ substantially from the linear filter's on ordered data.
+The U-Net's effective width varies with the dataset and roughly matches the Wiener filter's at $t = 0.1$. Its outputs differ substantially from the linear filter's on ordered data.
 
-**Challenges, and what I did about them.**
+**Challenges, and what I did about them.** Each ordered reference family (TF, TR, PEN, PENR) needed its own calibration. MTF uses TF's calibration, and RSA gets no $\xi$. Quasicrystal Bragg peaks are at larger $k$, so 0.6 px of position noise already looks like disorder. I added a guard that estimates position noise from pair distances and flags unreliable values (†). The 1/2 threshold saturates the image too early for the lattices, so I added a 0.8 threshold.
 
-- **A trustworthy $\xi$.**
-  - Each ordered reference family (TF, TR, PEN, PENR) got its own calibration; MTF uses TF's, and RSA gets no $\xi$.
-  - Quasicrystal Bragg peaks are at larger $k$, so 0.6 px of position noise already looks like disorder. I added a guard that estimates position noise from pair distances and flags unreliable values (†).
-  - The 1/2 threshold saturates the image too early for the lattices, so I added a 0.8 threshold.
-- **The cluster.** 45 runs with a cap of 6 GPUs per user and preemptible nodes meant every run had to resume exactly from a checkpoint. That turned up two bugs:
-  - Resumed runs crashed because the random-generator states were loaded onto the GPU. Fix: load checkpoints on the CPU, then copy model, EMA and optimizer to the GPU.
-  - Requeueing from the last task of a job array restarted the whole array. Fix: requeue `<array id>_<index>`.
+Running 45 models with a cap of 6 GPUs per user and preemptible nodes meant every run had to resume exactly from a checkpoint. Resumed runs initially crashed because the random-generator states were loaded onto the GPU. I fixed this by loading checkpoints on the CPU, then copying the model, EMA and optimizer to the GPU. Requeueing from the last task of a job array also restarted the whole array. I fixed this by requeueing `<array id>_<index>`.
 
-**Limits.**
+**Limitations.** The images are only 21 lattice spacings wide, so many values are censored. A value of "$\ge 128$ px" means "at least the image", not "a perfect crystal". These are 2D toy patterns, not natural images. The CNN's parameter count grows with $R$ (1.49M to 2.47M), which confounds receptive field with capacity in the sweep. Comparisons between families at equal $R$ use identical networks. The U-Net also differs from the CNN in capacity, multiscale processing, attention and GroupNorm.
 
-- **Image size.** The images are only 21 lattice spacings wide, so many values are censored: "$\ge 128$ px" means "at least the image", not "a perfect crystal".
-- **Capacity.** The CNN's parameter count grows with $R$ (1.49M to 2.47M). This confounds the slope of $\xi(R)$, but not the comparisons between families at equal $R$.
-- **Seeds and training.** Three seeds only for TR (FM, $R$ = 18, 34, 66). Everything else has one seed, and every model trained for 30k steps.
-- **PENR floor.** PENR at $R = 18$ is close to the 32 px floor, so no exponent can be estimated for PENR.
-- **The U-Net** differs from the CNN in more than $R$: capacity, multiscale processing, attention and GroupNorm.
-- **The Wiener baseline** is a periodic Fourier-domain filter estimated from 2000 images. Its samples are Gaussian fields, not spot images, so their $\xi$ is the linear hypothesis seen through my detector.
-- **Trajectory maps** are contrast-stretched, smoothed and normalized. The agreement score is a mean cosine, not a frozen fraction, and the U-Net zoom is a single seed.
-- **Low-noise jump on RSA.** The U-Net's $R_\text{eff,50}$ jumps at low noise. I suspect a diffuse tail of tiny Jacobian values, but I haven't checked.
-- **Data.** These are 2D toy patterns, not natural images.
+Only TR has three seeds (FM, $R$ = 18, 34, 66). Everything else has one seed, and every model trained for 30k steps. PENR at $R = 18$ is close to the 32 px measurement floor, so no exponent can be estimated for PENR.
+
+The Wiener baseline is a periodic Fourier-domain filter estimated from 2000 images. Its samples are Gaussian fields, not spot images, so their $\xi$ is the linear hypothesis seen through my detector. Trajectory maps are contrast-stretched, smoothed and normalized. The agreement score is a mean cosine, not a frozen fraction, and the U-Net zoom is a single seed. The U-Net's $R_\text{eff,50}$ jumps at low noise on RSA. I suspect a diffuse tail of tiny Jacobian values, but I haven't checked.
 
 **References.**
 

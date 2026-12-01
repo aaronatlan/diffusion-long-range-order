@@ -141,8 +141,8 @@ def figure_maps(seed: int = 1, rows=ROWS, out: Path | None = None) -> Path:
     guesses x0_hat of every model at earlier times, with an orientation colour bar."""
     dev = device()
     nc = len(TIMES)
-    fig = plt.figure(figsize=(2.05 * nc, 2.25 + 2.05 * len(rows) + 1.3), layout="constrained")
-    top, bottom = fig.subfigures(2, 1, height_ratios=[2.25, 2.05 * len(rows) + 1.1], hspace=0.04)
+    fig = plt.figure(figsize=(2.05 * nc, 2.0 + 2.05 * len(rows) + 0.9), layout="constrained")
+    top, bottom = fig.subfigures(2, 1, height_ratios=[2.0, 2.05 * len(rows) + 0.8], hspace=0.04)
     ax_top = top.subplots(1, nc)
     ax_bot = bottom.subplots(len(rows), nc, squeeze=False)
     for i, (run, title) in enumerate(rows):
@@ -170,14 +170,9 @@ def figure_maps(seed: int = 1, rows=ROWS, out: Path | None = None) -> Path:
         ax_bot[i, 0].set_ylabel(title + ("\n(zoom on t = 0.04 to 0.056)" if run in ZOOM else ""), fontsize=8)
     for ax in list(ax_top) + list(ax_bot.ravel()):
         ax.set_xticks([]); ax.set_yticks([])
-    top.suptitle("(a) The noisy image x_t along the sampling path, from t = 0.2 to the final sample "
-                 "(t = 0 is pure noise).", x=0.01, ha="left", fontsize=9.5)
-    bottom.suptitle("(b) The network's guess of the final image at EARLIER times (t = 0.04 to 0.5, then the final sample),\n"
-                    "coloured by the estimated local orientation (modulo the pattern's symmetry): a sharp colour change marks a domain wall.\n"
-                    "Same starting noise (seed 1) in every row. The agreement curve (freezing_128.png) measures the same thing on 16 samples.\n"
-                    "U-Net row: zoom (orange times, this seed only), its guess goes from two orientations to one between t = 0.04 and 0.056\n"
-                    "(same ODE solved with 250 steps instead of 50; same final sample).",
-                    x=0.01, ha="left", fontsize=9.5)
+    top.suptitle("(a) Noisy image along the sampling path", x=0.01, ha="left", fontsize=11)
+    bottom.suptitle(r"(b) Predicted final image $\hat{x}_0$, coloured by local orientation",
+                    x=0.01, ha="left", fontsize=11)
     # one colour bar, two scales: the colour is the angle of psi_m, so it wraps every 360/m degrees
     sm = plt.cm.ScalarMappable(cmap=CMAP, norm=mcolors.Normalize(0, 1))
     cb = bottom.colorbar(sm, ax=ax_bot[-1, :], location="bottom", shrink=0.45, aspect=45, pad=0.02)

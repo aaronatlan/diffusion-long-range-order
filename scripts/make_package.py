@@ -5,7 +5,7 @@ The trained weights and samples are too big for git, so the notebook downloads t
 usual paths (src/lro/..., results/, runs/, data/processed/):
 
   src/lro/**.py, scripts/make_figures.py,
-  scripts/figure_trajectory.py                  code (measurement, models, figures)
+  scripts/figure_trajectory.py, scripts/figure_xi_writeup.py  code (measurement, models, figures)
   results/                                       calibration, Wiener spectra, summaries, figures
   runs/<run>/config.json, log.csv,
        samples/*.json, jacobian_ema*.{json,npz}  everything the figures and tables are made from
@@ -47,9 +47,10 @@ def main():
             add(p)
         add(ROOT / "scripts" / "make_figures.py")
         add(ROOT / "scripts" / "figure_trajectory.py")
+        add(ROOT / "scripts" / "figure_xi_writeup.py")
         add(ROOT / "pyproject.toml")
         for p in sorted((ROOT / "results").rglob("*")):
-            if p.is_file():
+            if p.is_file() and not any(part.startswith("architecture_codex_") for part in p.parts):
                 add(p)
         for run in sorted(p.parent for p in (ROOT / "runs").glob("*/config.json")):
             for name in ("config.json", "log.csv"):

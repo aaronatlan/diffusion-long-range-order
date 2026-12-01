@@ -7,7 +7,7 @@ Diffusion models that generalize seem to rely on *local* denoisers, which mostly
 
 On natural images the two pictures are hard to separate. This project uses images with **exact long-range order** (crystals and quasicrystals), where they make different predictions. It trains diffusion models whose denoiser has an exactly controlled receptive field $R$, and measures how far order reaches in what they generate, as a coherence length $\xi$.
 
-Project for MIT 6.7960 Deep Learning (Fall 2026). The write-up is in [`report/writeup.md`](report/writeup.md). The notebook [`notebooks/deliverable.ipynb`](notebooks/deliverable.ipynb) holds every number, the run list and a longer discussion. It runs on Colab, where it downloads a 125 MB results package by itself: [open in Colab](https://colab.research.google.com/drive/1ZvGjE2E-g9PLq0QQoWvTcxW3_AVVl66x).
+Project for MIT 6.7960 Deep Learning (Fall 2026). The write-up is in [`report/writeup.md`](report/writeup.md). The notebook [`notebooks/deliverable.ipynb`](notebooks/deliverable.ipynb) holds every number, the run list and a longer discussion. It runs on Colab, where it downloads a 126 MB results package by itself: [open in Colab](https://colab.research.google.com/drive/1ZvGjE2E-g9PLq0QQoWvTcxW3_AVVl66x).
 
 ![the hard-receptive-field CNN](results/figures/architecture_cnn.png)
 
