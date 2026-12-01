@@ -208,15 +208,15 @@ The denoiser that matters most here is a CNN with an **exact** receptive field $
 
 The first $n_s$ blocks use 3×3 convolutions, the rest 1×1. Stacked 3×3 kernels see 3, 5, 7, ... pixels of the half-resolution grid (lecture 4). After the 2×2 unshuffle, each one adds 4 image pixels, hence $R = 4n_s + 2$. Depth and width are fixed, but the **parameter count grows with $R$**, because the extra 3×3 kernels have more weights than the 1×1 ones (next cell). This confounds receptive field with capacity in the $\xi(R)$ sweep. It does not affect comparisons between families at the same $R$, which use identical networks.
 
-Normalization is a per-pixel LayerNorm. BatchNorm and GroupNorm average over all positions (lecture 8), which would let every pixel influence every other one and silently break the receptive field. The noise level enters through FiLM (a per-channel scale and shift), which is the same for every pixel.
+Normalization is a per-pixel LayerNorm. GroupNorm averages over all spatial positions (lecture 8), which would let every pixel influence every other one. BatchNorm also does this during training, but uses fixed running statistics at evaluation by default. The noise level enters through FiLM (a per-channel scale and shift), which is the same for every pixel.
 
 The two diagrams below are drawn from the code (`src/lro/models/hardrf.py` and `unet.py`; figures by `scripts/figure_architecture.py`).
 
 **The CNN.**
 
-**Panel (a)** draws tensors as $C \times H \times W$ slabs. The orange square on the noisy input marks the $34 \times 34$ window that the marked output pixel depends on.
+**The top diagram** draws tensors as $C \times H \times W$ slabs. The orange square on the noisy input marks the $34 \times 34$ window that the marked output pixel depends on.
 
-**Panel (b)** shows one residual block. One shared time embedding goes to all blocks, and each block turns it into its own $\gamma_i(s), \beta_i(s)$, the same at every pixel.
+**Panel 1** shows one residual block. One shared time embedding goes to all blocks, and each block turns it into its own $\gamma_i(s), \beta_i(s)$, the same at every pixel.
 
 The images show one denoising step of a held-out TR image at $t = 0.5$, not a generated sample: the network predicts $\hat v$, displayed as $\hat x_0 = x_t + (1 - t)\hat v$.
 
@@ -338,7 +338,7 @@ What the panels show:
 
 **The confound.** At the level of the dataset, a fixed orientation and sharp Bragg peaks in the average spectrum are the same thing, and a random orientation turns them into rings. So these results can't tell orientation apart from the shape of the spectrum.
 
-**A competing explanation.** A random orientation might simply be harder to learn for a CNN that isn't rotation-equivariant. The $R = 130$ CNN and the U-Net both reproduce TR, so these architectures can produce every orientation. Whether small CNNs fail to *coordinate* orientations, or just handle them less well, is a hypothesis, not something I separated experimentally.
+**A competing explanation.** A random orientation might simply be harder to learn for a CNN that isn't rotation-equivariant. The $R = 130$ CNN and the U-Net can generate coherent TR samples. Whether small CNNs fail to *coordinate* orientations, or just handle them less well, is a hypothesis, not something I separated experimentally.
 
 **What is solid.** Under these training and sampling settings, for $R$ = 18 to 66, orientation domains persist in TR and PENR, unlike TF and PEN. A local denoiser isn't cut off from the rest of the image during sampling: successive evaluations overlap, so a one-step receptive field doesn't impose an $R$-sized bound on the coherence of the final sample (TF and PEN go well beyond $R$). The gallery shows the domains:
 """)
@@ -442,7 +442,7 @@ except ImportError:
 md(r"""
 ## 6. Result 2: the U-Net's width follows the data, its output doesn't
 
-The U-Net has no receptive-field limit, so I measure how far it actually looks. The **effective receptive field** $R_\text{eff,50}$ (or $R_\text{eff,90}$) is the **side length** of the smallest centred square holding 50 % (90 %) of the L1 mass of $|\partial \hat x_0(c) / \partial x_t|$. That Jacobian is the derivative of the denoised centre pixel with respect to the noisy input, computed by backprop (lecture 2), averaged over 8 held-out images, at 9 noise levels. So 121 px means a square of half-width 60 px, i.e. nearly the whole image. I compute the same width $R_W$ for the Wiener filter $H(k) = \alpha P(k)/(\alpha^2 P(k) + \sigma^2)$ for $x_t = \alpha x + \sigma z$ (flow matching: $\alpha = t$, $\sigma = 1 - t$), which is ridge regression in Fourier space (ML lectures on linear estimators and PCA: for translation-invariant data, the principal components are the Fourier modes).
+The U-Net has no receptive-field limit, so I measure how far it actually looks. The **effective receptive field** $R_\text{eff,50}$ (or $R_\text{eff,90}$) is the **side length** of the smallest centred square holding 50 % (90 %) of the L1 mass of $|\partial \hat x_0(c) / \partial x_t|$. The Jacobian is computed by backprop (lecture 2). At each of 9 noise levels, I average its absolute values over 8 held-out images and four central output pixels, recentering each map on its output pixel. So 121 px means a square of half-width 60 px, i.e. nearly the whole image. I compute the same width $R_W$ for the Wiener filter $H(k) = \alpha P(k)/(\alpha^2 P(k) + \sigma^2)$ for $x_t = \alpha x + \sigma z$ (flow matching: $\alpha = t$, $\sigma = 1 - t$), which is ridge regression in Fourier space (ML lectures on linear estimators and PCA: for translation-invariant data, the principal components are the Fourier modes).
 
 If the U-Net's locality comes from the data, its width should follow $R_W$ from one family to the next.
 """)
